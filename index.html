@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAST WORD! - PC Edition (Continuous Play & Initial Turn Action)</title>
+    <style>
+        :root {
+            --bg-dark: #121824;
+            --panel-bg: #1e293b;
+            --accent-gold: #f6ad55;
+            --blue-card: #2b6cb0;
+            --red-card: #c53030;
+            --yellow-card: #d69e2e;
+            --green-card: #2f855a;
+            --action-card: #6b46c1;
+            --text-main: #f7fafc;
+            --text-muted: #a0aec0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(180deg, #0f172a 0%, var(--panel-bg) 100%);
+            border-bottom: 3px solid var(--accent-gold);
+            padding: 8px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 55px;
+        }
+
+        .logo-area h1 {
+            font-size: 1.3rem;
+            color: var(--accent-gold);
+            letter-spacing: 1px;
+        }
+
+        .logo-area span {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .match-info {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+        }
+
+        .action-buttons-top {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-arcade {
+            background: #e53e3e;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+
+        .btn-arcade:active {
+            transform: scale(0.95);
+        }
+
+        .btn-objection {
+            background: #9b2c2c;
+        }
+
+        .btn-lastword {
+            background: #d69e2e;
+            color: #1a202c;
+        }
+
+        .players-bar {
+            background: #0b1120;
+            padding: 6px 15px;
+            display: flex;
+            justify-content: space-around;
+            border-bottom: 1px solid #2d3748;
+            font-size: 0.8rem;
+        }
+
+        .player-badge {
+            padding: 4px 10px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-muted);
+        }
+
+        .player-badge.active-turn {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+            background: rgba(246, 173, 85, 0.1);
+            font-weight: bold;
+        }
+
+        .game-board {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            background: radial-gradient(circle, #1e293b 0%, #0f172a 100%);
+            padding: 15px;
+        }
+
+        .status-message {
+            margin-bottom: 12px;
+            font-size: 1rem;
+            color: var(--accent-gold);
+            font-weight: 600;
+            background: rgba(0,0,0,0.3);
+            padding: 5px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(246, 173, 85, 0.3);
+            text-align: center;
+            max-width: 950px;
+        }
+
+        .board-center-flex {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .deck-column {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .deck-card-box {
+            width: 110px;
+            height: 150px;
+            background: #1a202c;
+            border: 2px solid var(--accent-gold);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.75rem;
+            color: var(--accent-gold);
+            text-align: center;
+            padding: 5px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .deck-card-box:hover {
+            transform: scale(1.03);
+        }
+
+        .sentence-slot-container {
+            display: flex;
+            gap: 10px;
+            min-height: 150px;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px dashed #4a5568;
+            border-radius: 12px;
+            padding: 12px 18px;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .slot {
+            width: 110px;
+            height: 150px;
+            border: 2px dashed rgba(255,255,255,0.15);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 5px;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .card {
+            width: 110px;
+            height: 150px;
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: white;
+            font-weight: 600;
+            font-size: 0.75rem;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+            user-select: none;
+            position: relative;
+        }
+
+        .card-blue { background: var(--blue-card); border-top: 4px solid #63b3ed; }
+        .card-red { background: var(--red-card); border-top: 4px solid #feb2b2; }
+        .card-yellow { background: var(--yellow-card); color: #1a202c; border-top: 4px solid #fef08a; }
+        .card-green { background: var(--green-card); border-top: 4px solid #9ae6b4; }
+        .card-action { background: var(--action-card); border-top: 4px solid #d6bcfa; }
+
+        .card-type {
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.85;
+        }
+
+        .card-text {
+            font-size: 0.75rem;
+            line-height: 1.15;
+            word-break: break-word;
+        }
+
+        .card-level {
+            font-size: 0.6rem;
+            align-self: flex-end;
+            background: rgba(0,0,0,0.2);
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        .player-hand-container {
+            background: #0f172a;
+            border-top: 2px solid #2d3748;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hand-header {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 950px;
+        }
+
+        .hand-cards {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 3px;
+            min-height: 160px;
+        }
+
+        .card.clickable {
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card.clickable:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 18px rgba(0,0,0,0.4);
+        }
+
+        .control-bar {
+            margin-top: 8px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-main {
+            background: #3182ce;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-main:hover {
+            background: #2b6cb0;
+        }
+
+        .btn-main:disabled {
+            background: #4a5568;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <h1>LAST WORD!</h1>
+            <span>v2.3 PC Edition — Initial Draw & Play Turn</span>
+        </div>
+        <div class="match-info">
+            <div>Round: <strong id="round-num">1</strong></div>
+            <div>Phase: <span id="game-phase" style="color: var(--accent-gold);">Initializing...</span></div>
+        </div>
+        <div class="action-buttons-top">
+            <button class="btn-arcade btn-objection" onclick="manualObjection()">OBJECTION!</button>
+            <button class="btn-arcade btn-lastword" onclick="manualLastWord()">LAST WORD!</button>
+        </div>
+    </header>
+
+    <div class="players-bar" id="players-bar-container"></div>
+
+    <main class="game-board">
+        <div class="status-message" id="status-text">Initializing match and drawing initial table card...</div>
+        
+        <div class="board-center-flex">
+            <div class="deck-column">
+                <div class="draw-pile-area" onclick="drawCardFromPile()" title="Click to draw card">
+                    <span style="font-size: 0.65rem; color: var(--text-muted); margin-bottom: 2px;">Draw Pile</span>
+                    <div class="deck-card-box" style="height: 120px;">
+                        <strong>DECK</strong>
+                        <span id="draw-count" style="font-size:0.6rem; margin-top:3px;">84 cards</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="deck-column">
+                <span style="font-size: 0.65rem; color: var(--text-muted); margin-bottom: 2px;">Initial Table Card</span>
+                <div id="initial-table-card-container">
+                    <div class="slot"><span>[Waiting]</span></div>
+                </div>
+            </div>
+
+            <div class="sentence-slot-container">
+                <div class="slot" id="slot-blue"><span>[Blue]</span></div>
+                <div class="slot" id="slot-red"><span>[Red]</span></div>
+                <div class="slot" id="slot-yellow"><span>[Yellow]</span></div>
+                <div class="slot" id="slot-green"><span>[Green]</span></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="player-hand-container">
+        <div class="hand-header">
+            <span id="hand-owner-label">Your Hand (Player 1)</span>
+            <span>Cards: <strong id="card-count">0</strong></span>
+        </div>
+        <div class="hand-cards" id="player-hand"></div>
+        <div class="control-bar">
+            <button class="btn-main" id="btn-pass" onclick="executeTurnFlow()" disabled>Pass Turn / Draw</button>
+        </div>
+    </footer>
+
+    <script>
+        const players = [
+            { id: 1, name: "You", hand: [], isAI: false },
+            { id: 2, name: "Lucas", hand: [], isAI: true },
+            { id: 3, name: "Marina", hand: [], isAI: true },
+            { id: 4, name: "Carlos", hand: [], isAI: true },
+            { id: 5, name: "Beatriz", hand: [], isAI: true },
+            { id: 6, name: "João", hand: [], isAI: true }
+        ];
+
+        let currentTurnIndex = 0;
+        let gameStarted = false;
+        let drawPile = [];
+        let initialTableCard = null;
+        let tableState = {
+            blueCard: null,
+            redCard: null,
+            yellowCard: null,
+            greenCard: null,
+            lastCompleterIndex: null
+        };
+
+        const masterCardPool = [
+            { type: 'blue', text: "My best friend", level: "A1" },
+            { type: 'blue', text: "Most people living in big cities", level: "B2" },
+            { type: 'blue', text: "While we were waiting for the bus,", level: "A2" },
+            { type: 'blue', text: "One of my closest friends", level: "A2" },
+            { type: 'blue', text: "Most students in my class", level: "A1" },
+            { type: 'blue', text: "Our new English teacher", level: "A1" },
+            { type: 'red', text: "decided to move to", level: "A2" },
+            { type: 'red', text: "is trying to solve", level: "A2" },
+            { type: 'red', text: "has already finished", level: "B1" },
+            { type: 'red', text: "are going to visit", level: "A2" },
+            { type: 'red', text: "enjoyed playing", level: "A2" },
+            { type: 'red', text: "promises to help", level: "A2" },
+            { type: 'yellow', text: "though,", level: "B1" },
+            { type: 'yellow', text: "because of", level: "A2" },
+            { type: 'yellow', text: "so,", level: "B2" },
+            { type: 'yellow', text: "although", level: "B1" },
+            { type: 'yellow', text: "anyway,", level: "B1" },
+            { type: 'green', text: "...right around here.", level: "A1" },
+            { type: 'green', text: "...to a different place last month.", level: "A2" },
+            { type: 'green', text: "...at the big meeting.", level: "B1" },
+            { type: 'green', text: "...a really nice view of the beach.", level: "A2" },
+            { type: 'green', text: "...without any help from anyone.", level: "B1" },
+            { type: 'action', text: "Proofread! (+2 & Skip)", level: "Special" },
+            { type: 'action', text: "Wild Tense Shift", level: "Special" },
+            { type: 'action', text: "Paraphrase! (Skip)", level: "Special" }
+        ];
+
+        function createFullDeck() {
+            let deck = [];
+            for (let i = 0; i < 4; i++) {
+                masterCardPool.forEach(c => deck.push({ ...c }));
+            }
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            return deck;
+        }
+
+        function initGame() {
+            drawPile = createFullDeck();
+            document.getElementById('status-text').innerText = "🎲 Running Blue Card Draw duel to decide who starts...";
+
+            players.forEach(p => {
+                p.hand = [];
+                for (let i = 0; i < 5; i++) {
+                    p.hand.push(drawPile.pop());
+                }
+            });
+
+            initialTableCard = drawPile.pop();
+            renderInitialTableCard();
+            updateDrawPileCount();
+
+            // Sorteia quem venceu o sorteio da Blue Card para começar
+            currentTurnIndex = Math.floor(Math.random() * players.length);
+            updatePlayersBar();
+
+            setTimeout(() => {
+                gameStarted = true;
+                const winner = players[currentTurnIndex];
+                document.getElementById('status-text').innerText = `🎉 ${winner.name} won the Blue Card draw duel and takes the first turn!`;
+
+                if (initialTableCard.type === 'blue') {
+                    tableState.blueCard = initialTableCard;
+                    const slot = document.getElementById('slot-blue');
+                    slot.innerHTML = '';
+                    slot.appendChild(createCardElement(initialTableCard));
+                }
+
+                updateUI();
+
+                // REGRA: O jogador que ganhou o sorteio joga sua carta inicial e passa o turno imediatamente
+                setTimeout(() => {
+                    executeWinnerInitialPlay(winner);
+                }, 1200);
+
+            }, 1800);
+        }
+
+        function executeWinnerInitialPlay(winner) {
+            document.getElementById('status-text').innerText = `⚡ ${winner.name} won the start draw, plays their first card, and passes the turn!`;
+            
+            if (winner.isAI) {
+                // IA faz sua jogada inicial automática
+                let cardIdx = winner.hand.findIndex(c => {
+                    if (!tableState.blueCard && c.type === 'blue') return true;
+                    if (tableState.blueCard && !tableState.redCard && c.type === 'red') return true;
+                    return false;
+                });
+                if (cardIdx === -1) cardIdx = 0;
+                const playedCard = winner.hand.splice(cardIdx, 1)[0];
+                placeCardQuietly(playedCard);
+                advanceTurn();
+            } else {
+                // Se o usuário humano ganhou o sorteio, ele vê a interface e joga sua carta de abertura
+                updateUI();
+                document.getElementById('status-text').innerText = `👉 You won the start draw! Play your opening card to complete your mandatory initial turn.`;
+            }
+        }
+
+        function placeCardQuietly(card) {
+            if (card.type === 'blue' && !tableState.blueCard) {
+                tableState.blueCard = card;
+                const slot = document.getElementById('slot-blue');
+                slot.innerHTML = '';
+                slot.appendChild(createCardElement(card));
+            } else if (card.type === 'red' && tableState.blueCard && !tableState.redCard) {
+                tableState.redCard = card;
+                const slot = document.getElementById('slot-red');
+                slot.innerHTML = '';
+                slot.appendChild(createCardElement(card));
+            }
+        }
+
+        function renderInitialTableCard() {
+            const container = document.getElementById('initial-table-card-container');
+            container.innerHTML = '';
+            container.appendChild(createCardElement(initialTableCard));
+        }
+
+        function updateDrawPileCount() {
+            document.getElementById('draw-count').innerText = `${drawPile.length} cards`;
+        }
+
+        function updatePlayersBar() {
+            const bar = document.getElementById('players-bar-container');
+            bar.innerHTML = '';
+            players.forEach((p, idx) => {
+                const div = document.createElement('div');
+                div.className = `player-badge ${idx === currentTurnIndex ? 'active-turn' : ''}`;
+                div.innerText = `${p.id}. ${p.name} (${p.hand.length} cards)`;
+                bar.appendChild(div);
+            });
+        }
+
+        function updateUI() {
+            const cp = players[currentTurnIndex];
+            document.getElementById('game-phase').innerText = cp.isAI ? `${cp.name}'s Turn (AI)` : "Your Turn";
+            document.getElementById('hand-owner-label').innerText = cp.isAI ? `${cp.name}'s Hand (Hidden/AI)` : `Your Hand (${cp.name})`;
+            
+            updatePlayersBar();
+            renderHand(cp);
+
+            document.getElementById('btn-pass').disabled = false;
+            document.getElementById('btn-pass').innerText = cp.isAI ? `Process ${cp.name}'s Turn` : "Pass Turn / Draw";
+        }
+
+        function renderHand(player) {
+            const handContainer = document.getElementById('player-hand');
+            handContainer.innerHTML = '';
+            document.getElementById('card-count').innerText = player.hand.length;
+
+            player.hand.forEach((card, index) => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = `card card-${card.type} ${!player.isAI ? 'clickable' : ''}`;
+                cardDiv.innerHTML = `
+                    <div class="card-type">${card.type}</div>
+                    <div class="card-text">${card.text}</div>
+                    <div class="card-level">${card.level}</div>
+                `;
+                if (!player.isAI) {
+                    cardDiv.onclick = () => playerPlayCard(index);
+                }
+                handContainer.appendChild(cardDiv);
+            });
+        }
+
+        function drawCardFromPile() {
+            const cp = players[currentTurnIndex];
+            if (cp.isAI) return;
+            if (drawPile.length > 0) {
+                const drawn = drawPile.pop();
+                cp.hand.push(drawn);
+                updateDrawPileCount();
+                renderHand(cp);
+                document.getElementById('status-text').innerText = `You drew a card from the pile: "${drawn.text}"`;
+            }
+        }
+
+        function playerPlayCard(cardIndex) {
+            const cp = players[currentTurnIndex];
+            if (cp.isAI) return;
+
+            const card = cp.hand[cardIndex];
+            executeCardPlay(cp, card, cardIndex);
+        }
+
+        function executeTurnFlow() {
+            const cp = players[currentTurnIndex];
+            if (cp.isAI) {
+                document.getElementById('status-text').innerText = `🤖 ${cp.name} is thinking and playing...`;
+                
+                setTimeout(() => {
+                    let cardIdx = cp.hand.findIndex(c => {
+                        if (!tableState.blueCard && c.type === 'blue') return true;
+                        if (tableState.blueCard && !tableState.redCard && c.type === 'red') return true;
+                        if (tableState.redCard && !tableState.yellowCard && c.type === 'yellow') return true;
+                        if (tableState.redCard && !tableState.greenCard && c.type === 'green') return true;
+                        if (c.type === 'action') return true;
+                        return false;
+                    });
+
+                    if (cardIdx === -1 && cp.hand.length > 0) cardIdx = 0;
+
+                    if (cardIdx !== -1) {
+                        const playedCard = cp.hand.splice(cardIdx, 1)[0];
+                        executeCardPlay(cp, playedCard, null, true);
+                    } else {
+                        if (drawPile.length > 0) cp.hand.push(drawPile.pop());
+                        updateDrawPileCount();
+                        advanceTurn();
+                    }
+                }, 1200);
+            } else {
+                if (drawPile.length > 0) cp.hand.push(drawPile.pop());
+                updateDrawPileCount();
+                advanceTurn();
+            }
+        }
+
+        function executeCardPlay(player, card, handIndex = null, isAI = false) {
+            if (handIndex !== null) {
+                player.hand.splice(handIndex, 1);
+            }
+
+            let slotTarget = null;
+            let playedSuccessfully = true;
+
+            if (card.type === 'blue') {
+                if (!tableState.blueCard) {
+                    slotTarget = 'slot-blue';
+                    tableState.blueCard = card;
+                } else {
+                    playedSuccessfully = false;
+                }
+            } else if (card.type === 'red') {
+                if (tableState.blueCard && !tableState.redCard) {
+                    slotTarget = 'slot-red';
+                    tableState.redCard = card;
+                } else {
+                    playedSuccessfully = false;
+                }
+            } else if (card.type === 'yellow') {
+                if (tableState.redCard && !tableState.yellowCard) {
+                    slotTarget = 'slot-yellow';
+                    tableState.yellowCard = card;
+                } else {
+                    playedSuccessfully = false;
+                }
+            } else if (card.type === 'green') {
+                if (tableState.redCard && !tableState.greenCard) {
+                    slotTarget = 'slot-green';
+                    tableState.greenCard = card;
+                    tableState.lastCompleterIndex = players.indexOf(player);
+                } else {
+                    playedSuccessfully = false;
+                }
+            } else if (card.type === 'action') {
+                document.getElementById('status-text').innerText = `⚡ Action Card Activated: ${card.text}`;
+                if (!isAI) renderHand(player);
+                advanceTurn();
+                return;
+            }
+
+            if (!playedSuccessfully) {
+                player.hand.push(card);
+                if (!isAI) renderHand(player);
+                alert("⚠️ Invalid slot placement order! Follow sequence (Blue ➔ Red ➔ Yellow ➔ Green).");
+                return;
+            }
+
+            const slot = document.getElementById(slotTarget);
+            slot.innerHTML = '';
+            slot.appendChild(createCardElement(card));
+
+            if (!isAI) {
+                checkSmartAiObjection(player, card);
+            }
+
+            if (!isAI) renderHand(player);
+            checkMatchProgress();
+        }
+
+        function createCardElement(card) {
+            const div = document.createElement('div');
+            div.className = `card card-${card.type}`;
+            div.innerHTML = `
+                <div class="card-type">${card.type}</div>
+                <div class="card-text">${card.text}</div>
+                <div class="card-level">${card.level}</div>
+            `;
+            return div;
+        }
+
+        function checkSmartAiObjection(player, card) {
+            const randomBot = players.find(p => p.isAI);
+            if (Math.random() < 0.2 && randomBot) {
+                setTimeout(() => {
+                    document.getElementById('status-text').innerText = `🛑 OBJECTION! ${randomBot.name} shouted: "Objection! Check grammar and phrasing coherence!"`;
+                    if (drawPile.length >= 2) {
+                        player.hand.push(drawPile.pop());
+                        player.hand.push(drawPile.pop());
+                        updateDrawPileCount();
+                        if (player.id === 1) renderHand(player);
+                    }
+                }, 1000);
+            }
+        }
+
+        function checkMatchProgress() {
+            if (tableState.greenCard) {
+                const completer = players[tableState.lastCompleterIndex];
+                document.getElementById('status-text').innerText = `✨ Sentence completed by ${completer.name}! Continuing turn: ${completer.name} starts the next phrase immediately!`;
+                
+                currentTurnIndex = tableState.lastCompleterIndex;
+                resetBoardSlots();
+
+                setTimeout(() => {
+                    updateUI();
+                    const cp = players[currentTurnIndex];
+                    if (cp.isAI && gameStarted) {
+                        setTimeout(executeTurnFlow, 1500);
+                    }
+                }, 2200);
+                return;
+            }
+
+            advanceTurn();
+        }
+
+        function advanceTurn() {
+            currentTurnIndex = (currentTurnIndex + 1) % players.length;
+            updateUI();
+
+            const cp = players[currentTurnIndex];
+            if (cp.isAI && gameStarted) {
+                setTimeout(executeTurnFlow, 1500);
+            }
+        }
+
+        function resetBoardSlots() {
+            tableState.blueCard = null;
+            tableState.redCard = null;
+            tableState.yellowCard = null;
+            tableState.greenCard = null;
+            tableState.lastCompleterIndex = null;
+
+            document.getElementById('slot-blue').innerHTML = '<span>[Blue]</span>';
+            document.getElementById('slot-red').innerHTML = '<span>[Red]</span>';
+            document.getElementById('slot-yellow').innerHTML = '<span>[Yellow]</span>';
+            document.getElementById('slot-green').innerHTML = '<span>[Green]</span>';
+
+            if (drawPile.length > 0) {
+                initialTableCard = drawPile.pop();
+                renderInitialTableCard();
+                updateDrawPileCount();
+                if (initialTableCard.type === 'blue') {
+                    tableState.blueCard = initialTableCard;
+                    document.getElementById('slot-blue').innerHTML = '';
+                    document.getElementById('slot-blue').appendChild(createCardElement(initialTableCard));
+                }
+            }
+        }
+
+        function manualObjection() {
+            alert("📢 You shouted OBJECTION! The table reviews sentence correctness.");
+        }
+
+        function manualLastWord() {
+            alert("⚠️ LAST WORD! Declared successfully!");
+        }
+
+        window.onload = function() {
+            initGame();
+        };
+    </script>
+</body>
+</html>
